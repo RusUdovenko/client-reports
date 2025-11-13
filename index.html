@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отчет по клиентам</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stats-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary);
+            display: inline-block;
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+        
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .stat-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .stat-desc {
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+        
+        .stat-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .counter {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+        
+        .counter-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .counter-btn:hover {
+            background: #2980b9;
+        }
+        
+        .counter-value {
+            width: 60px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            border: none;
+            background: transparent;
+        }
+        
+        .number-input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .percentage-display {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            background: #f8f9fa;
+        }
+        
+        .hours-counter {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+        
+        .hours-input {
+            width: 70px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            border: none;
+            background: transparent;
+        }
+        
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .summary-card h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary);
+            display: inline-block;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+        }
+        
+        .summary-value {
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .conversion-rate {
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        .report-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+        
+        .report-card h2 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--warning);
+            display: inline-block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        input[type=number] {
+    -moz-appearance: textfield;
+}
+        
+        .submit-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            background: #27ae60;
+        }
+        
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .date-input {
+            flex: 1;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+            border: 1px solid #c3e6cb;
+            font-weight: 500;
+        }
+        
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
+ 
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Отчет по клиентам</h1>
+            <p class="subtitle">Ежедневный мониторинг эффективности работы</p>
+        </header>
+        
+        <div class="date-selector">
+            <div class="form-group date-input">
+                <label for="report-date">Дата отчета:</label>
+                <input type="date" id="report-date" value="">
+            </div>
+        </div>
+        
+        <div class="dashboard">
+            <div class="stats-card">
+                <h2>📞 Звонки и сообщения</h2>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Количество звонков</div>
+                        <div class="stat-desc">Всего совершено звонков за день</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="counter">
+                            <button class="counter-btn minus" data-target="calls">-</button>
+                            <input type="number" min="0" class="counter-value" id="calls" value="00">
+                            <button class="counter-btn plus" data-target="calls">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Положительные ответы на звонки</div>
+                        <div class="stat-desc">Клиенты проявили интерес по телефону</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="counter">
+                            <button class="counter-btn minus" data-target="positive-calls">-</button>
+                            <input type="number" min="0" class="counter-value" id="positive-calls" value="00">
+                            <button class="counter-btn plus" data-target="positive-calls">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Отправлено сообщений</div>
+                        <div class="stat-desc">Email, соцсети, мессенджеры</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="counter">
+                            <button class="counter-btn minus" data-target="messages">-</button>
+                            <input type="number" min="0" class="counter-value" id="messages" value="00">
+                            <button class="counter-btn plus" data-target="messages">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Положительные ответы на сообщения</div>
+                        <div class="stat-desc">Клиенты проявили интерес через сообщения</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="counter">
+                            <button class="counter-btn minus" data-target="positive-messages">-</button>
+                            <input type="number" min="0" class="counter-value" id="positive-messages" value="00">
+                            <button class="counter-btn plus" data-target="positive-messages">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Конверсия в заинтересованных</div>
+                        <div class="stat-desc">% от общего числа контактов (авторасчет)</div>
+                    </div>
+                    <div class="stat-controls">
+                        <input type="text" class="percentage-display" id="conversion-rate" value="00%" readonly>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Найдено новых заведений</div>
+                        <div class="stat-desc">Добавлено в базу для последующего контакта</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="counter">
+                            <button class="counter-btn minus" data-target="new-places">-</button>
+                            <input type="number" min="0" class="counter-value" id="new-places" value="00">
+                            <button class="counter-btn plus" data-target="new-places">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Потенциальные клиенты</div>
+                        <div class="stat-desc">Готовы к дальнейшим переговорам</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="counter">
+                            <button class="counter-btn minus" data-target="potential-clients">-</button>
+                            <input type="number" min="0" class="counter-value" id="potential-clients" value="00">
+                            <button class="counter-btn plus" data-target="potential-clients">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-item">
+                    <div class="stat-info">
+                        <div class="stat-label">Потрачено часов</div>
+                        <div class="stat-desc">Общее время работы над задачами</div>
+                    </div>
+                    <div class="stat-controls">
+                        <div class="hours-counter">
+                            <button class="counter-btn minus" data-target="hours-worked">-</button>
+                            <input type="number" min="0" max="24" step="0.5" class="hours-input" id="hours-worked" value="0.0">
+                            <button class="counter-btn plus" data-target="hours-worked">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="summary-card">
+                <h2>📈 Итоги дня</h2>
+                
+                <div class="summary-item">
+                    <span>Всего контактов:</span>
+                    <span class="summary-value" id="total-contacts">00</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Всего положительных ответов:</span>
+                    <span class="summary-value" id="total-positive">00</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Конверсия звонков:</span>
+                    <span class="summary-value" id="call-conversion">00%</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Конверсия сообщений:</span>
+                    <span class="summary-value" id="message-conversion">00%</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Общая конверсия:</span>
+                    <span class="summary-value conversion-rate" id="total-conversion">00%</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Контактов в час:</span>
+                    <span class="summary-value" id="contacts-per-hour">0.0</span>
+                </div>
+                
+                <div class="summary-item">
+                    <span>Продуктивность:</span>
+                    <span class="summary-value" id="productivity">00%</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="report-card">
+            <h2>📤 Отправить отчет</h2>
+            
+            <form id="report-form" action="https://formspree.io/f/xjkjkppe" method="POST">
+                <div class="form-group">
+                    <label for="manager-name">Ваше имя:</label>
+                    <input type="text" id="manager-name" name="Имя" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="comments">Комментарии и заметки:</label>
+                    <textarea id="comments" name="comments" placeholder="Опишите основные сложности, успехи, планы на завтра..."></textarea>
+                </div>
+                
+                <input type="hidden" name="Дата" id="form-date">
+                <input type="hidden" name="Звонки" id="form-calls">
+                <input type="hidden" name="Положительные звонки" id="form-positive-calls">
+                <input type="hidden" name="Сообщения" id="form-messages">
+                <input type="hidden" name="Положительные сообщения" id="form-positive-messages">
+                <input type="hidden" name="Конверсия в заинтересованных" id="form-conversion-rate">
+                <input type="hidden" name="Найдено новых заведений" id="form-new-places">
+                <input type="hidden" name="Потенциальные клиенты" id="form-potential-clients">
+                <input type="hidden" name="Потрачено часов" id="form-hours-worked">
+                <input type="hidden" name="Всего контактов" id="form-total-contacts">
+                <input type="hidden" name="Всего положительных ответов" id="form-total-positive">
+                <input type="hidden" name="Конверсия звонков" id="form-call-conversion">
+                <input type="hidden" name="Конверсия сообщений" id="form-message-conversion">
+                <input type="hidden" name="Общая конверсия" id="form-total-conversion">
+                <input type="hidden" name="Контактов в час" id="form-contacts-per-hour">
+                <input type="hidden" name="Продуктивность" id="form-productivity">
+                
+                <button type="submit" class="submit-btn">Отправить отчет на почту</button>
+            </form>
+            
+            <div class="success-message" id="success-message">
+                ✅ Отчет успешно отправлен!
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('report-date').value = today;
+            document.getElementById('form-date').value = today;
+            function formatNumber(num) {
+                return num < 10 ? '0' + num : num.toString();
+            }
+
+            function formatHours(hours) {
+                return hours % 1 === 0 ? hours.toFixed(1) : hours.toString();
+            }
+
+            document.querySelectorAll('.counter-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    const input = document.getElementById(target);
+                    
+                    if (target === 'hours-worked') {
+
+                        let value = parseFloat(input.value) || 0;
+                        
+                        if (this.classList.contains('plus')) {
+                            value += 0.5;
+                        } else if (this.classList.contains('minus') && value > 0) {
+                            value -= 0.5;
+                        }
+                        
+                        if (value < 0) value = 0;
+                        if (value > 24) value = 24;
+                        
+                        input.value = formatHours(value);
+                    } else {
+
+                        let value = parseInt(input.value) || 0;
+                        
+                        if (this.classList.contains('plus')) {
+                            value++;
+                        } else if (this.classList.contains('minus') && value > 0) {
+                            value--;
+                        }
+                        
+                        input.value = formatNumber(value);
+                    }
+                    
+                    updateSummary();
+                });
+            });
+            
+
+            document.querySelectorAll('.counter-value').forEach(input => {
+                input.addEventListener('input', function() {
+                    let value = parseInt(this.value) || 0;
+                    if (value < 0) value = 0;
+                    this.value = formatNumber(value);
+                    updateSummary();
+                });
+                
+                input.addEventListener('change', function() {
+                    let value = parseInt(this.value) || 0;
+                    if (value < 0) value = 0;
+                    this.value = formatNumber(value);
+                    updateSummary();
+                });
+            });
+            
+
+            document.getElementById('hours-worked').addEventListener('input', function() {
+                let value = parseFloat(this.value) || 0;
+                if (value < 0) value = 0;
+                if (value > 24) value = 24;
+                this.value = formatHours(value);
+                updateSummary();
+            });
+            
+            document.getElementById('hours-worked').addEventListener('change', function() {
+                let value = parseFloat(this.value) || 0;
+                if (value < 0) value = 0;
+                if (value > 24) value = 24;
+                this.value = formatHours(value);
+                updateSummary();
+            });
+            
+
+            document.getElementById('report-date').addEventListener('change', function() {
+                document.getElementById('form-date').value = this.value;
+            });
+            
+
+            function updateSummary() {
+                const calls = parseInt(document.getElementById('calls').value) || 0;
+                const positiveCalls = parseInt(document.getElementById('positive-calls').value) || 0;
+                const messages = parseInt(document.getElementById('messages').value) || 0;
+                const positiveMessages = parseInt(document.getElementById('positive-messages').value) || 0;
+                const newPlaces = parseInt(document.getElementById('new-places').value) || 0;
+                const potentialClients = parseInt(document.getElementById('potential-clients').value) || 0;
+                const hoursWorked = parseFloat(document.getElementById('hours-worked').value) || 0;
+                
+
+                const totalContacts = calls + messages;
+                const totalPositive = positiveCalls + positiveMessages;
+                
+                const callConversion = calls > 0 ? Math.round((positiveCalls / calls) * 100) : 0;
+                const messageConversion = messages > 0 ? Math.round((positiveMessages / messages) * 100) : 0;
+                const totalConversion = totalContacts > 0 ? Math.round((totalPositive / totalContacts) * 100) : 0;
+                
+                const contactsPerHour = hoursWorked > 0 ? (totalContacts / hoursWorked).toFixed(1) : 0;
+                const productivity = hoursWorked > 0 ? Math.min(100, Math.round((totalContacts / (hoursWorked * 10)) * 100)) : 0;
+                
+
+                document.getElementById('total-contacts').textContent = formatNumber(totalContacts);
+                document.getElementById('total-positive').textContent = formatNumber(totalPositive);
+                document.getElementById('call-conversion').textContent = formatNumber(callConversion) + '%';
+                document.getElementById('message-conversion').textContent = formatNumber(messageConversion) + '%';
+                document.getElementById('total-conversion').textContent = formatNumber(totalConversion) + '%';
+                document.getElementById('contacts-per-hour').textContent = contactsPerHour;
+                document.getElementById('productivity').textContent = formatNumber(productivity) + '%';
+                
+
+                document.getElementById('conversion-rate').value = formatNumber(totalConversion) + '%';
+                
+
+                document.getElementById('form-calls').value = calls;
+                document.getElementById('form-positive-calls').value = positiveCalls;
+                document.getElementById('form-messages').value = messages;
+                document.getElementById('form-positive-messages').value = positiveMessages;
+                document.getElementById('form-conversion-rate').value = totalConversion;
+                document.getElementById('form-new-places').value = newPlaces;
+                document.getElementById('form-potential-clients').value = potentialClients;
+                document.getElementById('form-hours-worked').value = hoursWorked;
+                document.getElementById('form-total-contacts').value = totalContacts;
+                document.getElementById('form-total-positive').value = totalPositive;
+                document.getElementById('form-call-conversion').value = callConversion;
+                document.getElementById('form-message-conversion').value = messageConversion;
+                document.getElementById('form-total-conversion').value = totalConversion;
+                document.getElementById('form-contacts-per-hour').value = contactsPerHour;
+                document.getElementById('form-productivity').value = productivity;
+            }
+
+            document.getElementById('report-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+
+                        document.getElementById('success-message').style.display = 'block';
+                        
+
+                        document.getElementById('success-message').scrollIntoView({ behavior: 'smooth' });
+                        
+
+                        setTimeout(() => {
+                            document.getElementById('report-form').reset();
+                            document.getElementById('success-message').style.display = 'none';
+                            
+
+                            document.querySelectorAll('.counter-value').forEach(input => {
+                                input.value = '00';
+                            });
+                            document.getElementById('hours-worked').value = '0.0';
+                            updateSummary();
+                        }, 5000);
+                    } else {
+                        alert('Произошла ошибка при отправке отчета. Попробуйте еще раз.');
+                    }
+                })
+                .catch(error => {
+                    alert('Произошла ошибка при отправке отчета. Проверьте подключение к интернету.');
+                });
+            });
+            
+
+            updateSummary();
+        });
+    </script>
+</body>
+</html>
